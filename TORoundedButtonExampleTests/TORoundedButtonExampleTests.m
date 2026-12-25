@@ -63,6 +63,39 @@
 
 #pragma mark - Sizing
 
+- (void)testDefaultContentViewFillsInsetBoundsAfterResizing {
+    TORoundedButton *button = [[TORoundedButton alloc] initWithFrame:CGRectZero];
+    [button.contentView addSubview:[UIImageView new]];
+    button.contentInset = UIEdgeInsetsMake(10, 12, 20, 28);
+    button.frame = CGRectMake(0, 0, 240, 80);
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(button.contentView.frame, CGRectMake(12, 10, 200, 50)));
+
+    button.frame = CGRectMake(0, 0, 160, 60);
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(button.contentView.frame, CGRectMake(12, 10, 120, 30)));
+
+    button.contentInset = UIEdgeInsetsZero;
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(button.contentView.frame, button.bounds));
+}
+
+- (void)testCustomAndOverrideViewsKeepTheirSizeWhenRestoringDefaultContent {
+    UIView *custom = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 40, 20)];
+    TORoundedButton *button = [[TORoundedButton alloc] initWithContentView:custom];
+    button.frame = CGRectMake(0, 0, 200, 80);
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(custom.frame, CGRectMake(80, 30, 40, 20)));
+
+    button.contentView = nil;
+    button.overrideContentView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 20, 20)];
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(button.overrideContentView.frame, CGRectMake(90, 30, 20, 20)));
+    button.overrideContentView = nil;
+    [button layoutIfNeeded];
+    XCTAssertTrue(CGRectEqualToRect(button.contentView.frame, CGRectMake(15, 15, 170, 50)));
+}
+
 - (void)testMinimumWidthIncludesContentInset {
     TORoundedButton *button = [[TORoundedButton alloc] initWithText:@"Hello"];
     UILabel *reference = [self referenceLabelForButton:button];
@@ -447,6 +480,9 @@
 
 - (void)testTappedBackgroundColorPathForSolidStyle {
     TORoundedButton *button = [[TORoundedButton alloc] initWithText:@"Tap"];
+    // Where solid is the default, the background is created on attachment.
+    UIView *host = [UIView new];
+    [host addSubview:button];
     button.backgroundStyle = TORoundedButtonBackgroundStyleSolid;
     button.tappedTintColor = [UIColor redColor];
     UIView *backgroundView = [button valueForKey:@"backgroundView"];

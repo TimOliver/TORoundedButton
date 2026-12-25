@@ -53,6 +53,9 @@ static inline BOOL TORoundedButtonIsTintableBackground(TORoundedButtonBackground
     /** A hosting container holding all of the view content that tap animations are applied to. */
     UIView *_containerView;
 
+    /** Only caller-supplied content should determine its own size. */
+    BOOL _hasCustomContentView;
+
     /** If `text` is set, the internally managed title label to show it. */
     UILabel *_titleLabel;
 
@@ -100,6 +103,7 @@ static inline BOOL TORoundedButtonIsTintableBackground(TORoundedButtonBackground
 - (instancetype)initWithContentView:(__kindof UIView *)contentView {
     if (self = [super initWithFrame:contentView.bounds]) {
         _contentView = contentView;
+        _hasCustomContentView = YES;
         [self _roundedButtonCommonInit];
     }
     return self;
@@ -282,23 +286,22 @@ static inline BOOL TORoundedButtonIsTintableBackground(TORoundedButtonBackground
 
     // Determine the content view's available maximum size accounting for the insetting
     const CGSize boundsSize = self.bounds.size;
-    const CGRect contentBounds = (CGRect){
-        .origin.x = _contentInset.left,
-        .origin.y = _contentInset.top,
-        .size.width = boundsSize.width - (_contentInset.left + _contentInset.right),
-        .size.height = boundsSize.height - (_contentInset.top + _contentInset.bottom),
-    };
+    CGRect contentBounds = UIEdgeInsetsInsetRect(_containerView.bounds, _contentInset);
+    contentBounds.size.width = MAX(0, contentBounds.size.width);
+    contentBounds.size.height = MAX(0, contentBounds.size.height);
 
-    // Let the content view shrink itself to wrap its content if needed,
-    // and position it in the middle of the view.
+    // A plain UIView reports its current size, initially zero. Give the built-in
+    // container the full inset bounds so its subviews can lay themselves out.
     UIView *const contentView = _overrideContentView ?: _contentView;
-    contentView.frame = ({
+    if (_overrideContentView || _hasCustomContentView) {
         CGRect frame = contentBounds;
         frame.size = [contentView sizeThatFits:contentBounds.size];
         frame.origin.x = (boundsSize.width - frame.size.width) * 0.5f;
         frame.origin.y = (boundsSize.height - frame.size.height) * 0.5f;
-        CGRectIntegral(frame);
-    });
+        contentView.frame = CGRectIntegral(frame);
+    } else {
+        contentView.frame = contentBounds;
+    }
 
     // Lay out the title label
     if (!_titleLabel) { return; }
@@ -477,11 +480,18 @@ static inline BOOL TORoundedButtonIsTintableBackground(TORoundedButtonBackground
 
 #pragma mark - Public Accessors -
 
+- (void)setContentInset:(UIEdgeInsets)contentInset {
+    if (UIEdgeInsetsEqualToEdgeInsets(_contentInset, contentInset)) { return; }
+    _contentInset = contentInset;
+    [self setNeedsLayout];
+}
+
 - (void)setContentView:(UIView *)contentView {
     if (_contentView == contentView) { return; }
 
     _titleLabel = nil;
     [_contentView removeFromSuperview];
+    _hasCustomContentView = contentView != nil;
     _contentView = contentView ?: [UIView new];
     [_containerView addSubview:_contentView];
     [self setNeedsLayout];

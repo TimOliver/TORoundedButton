@@ -1,6 +1,13 @@
 x.y.z Release Notes (yyyy-MM-dd)
 =============================================================
 
+2.1.2 Release Notes (2026-12-26)
+=============================================================
+
+### Fixed
+
+* Restored the default content view's inset bounds so custom subviews remain visible as the button or its insets change.
+
 2.1.1 Release Notes (2026-06-04)
 =============================================================
 
