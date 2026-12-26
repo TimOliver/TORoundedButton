@@ -1,6 +1,13 @@
 x.y.z Release Notes (yyyy-MM-dd)
 =============================================================
 
+2.1.3 Release Notes (2026-12-26)
+=============================================================
+
+### Fixed
+
+* Buttons that inherit their tint from a parent view now use that tint when pressed. Explicit `tappedTintColor` values still take precedence.
+
 2.1.2 Release Notes (2026-12-26)
 =============================================================
 

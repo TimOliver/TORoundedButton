@@ -263,6 +263,8 @@ static inline BOOL TORoundedButtonIsTintableBackground(TORoundedButtonBackground
 
 - (void)tintColorDidChange {
     [super tintColorDidChange];
+    // A tint inherited from a superview can change without a call to setTintColor:.
+    [self _updateTappedTintColorForTintColor];
     if (!TORoundedButtonIsTintableBackground(_backgroundStyle)) { return; }
     _titleLabel.backgroundColor = [self _labelBackgroundColor];
     [self _setBackgroundTintColor:self.tintColor];

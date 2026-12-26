@@ -326,6 +326,34 @@
     XCTAssertEqualObjects(button.tintColor, [UIColor purpleColor]);
 }
 
+- (void)testTappedTintFollowsInheritedTint {
+    TORoundedButton *button = [[TORoundedButton alloc] initWithText:@"Continue"];
+    UIView *controls = [UIView new];
+    [controls addSubview:button];
+
+    // Attaching a group of controls should give the same feedback as setting the tint directly.
+    UIView *host = [UIView new];
+    host.tintColor = UIColor.orangeColor;
+    [host addSubview:controls];
+    TORoundedButton *reference = [TORoundedButton new];
+    reference.tintColor = host.tintColor;
+    XCTAssertEqualObjects(button.tintColor, host.tintColor);
+    XCTAssertEqualObjects(button.tappedTintColor, reference.tappedTintColor);
+
+    host.tintColor = UIColor.purpleColor;
+    reference.tintColor = host.tintColor;
+    XCTAssertEqualObjects(button.tappedTintColor, reference.tappedTintColor);
+}
+
+- (void)testInheritedTintPreservesExplicitTappedTint {
+    TORoundedButton *button = [TORoundedButton new];
+    button.tappedTintColor = UIColor.redColor;
+    UIView *host = [UIView new];
+    [host addSubview:button];
+    host.tintColor = UIColor.orangeColor;
+    XCTAssertEqualObjects(button.tappedTintColor, UIColor.redColor);
+}
+
 - (void)testTappedTintColorRoundTripResetsBrightnessOffset {
     TORoundedButton *button = [[TORoundedButton alloc] initWithText:@"Test"];
     button.tappedTintColor = [UIColor greenColor];
